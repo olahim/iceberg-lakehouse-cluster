@@ -1,0 +1,107 @@
+# PostgreSQL installation and configuration tasks
+# Installs PostgreSQL, initializes database, and creates Hive metastore DB
+
+---
+- name: Install PostgreSQL
+  dnf:
+    name:
+      - postgresql-server
+      - postgresql-contrib
+      - postgresql-jdbc
+    state: present
+
+
+- name: Initialize PostgreSQL
+  command: postgresql-setup --initdb
+  args:
+    creates: "{{ postgres_data_dir }}/PG_VERSION"
+
+
+- name: Configure pg_hba.conf
+  template:
+    src: pg_hba.conf.j2
+    dest: "{{ postgres_data_dir }}/pg_hba.conf"
+    owner: postgres
+    group: postgres
+    mode: '0600'
+  notify: restart postgresql
+
+
+- name: Configure postgresql.conf
+  template:
+    src: postgresql.conf.j2
+    dest: "{{ postgres_data_dir }}/postgresql.conf"
+    owner: postgres
+    group: postgres
+    mode: '0644'
+  notify: restart postgresql
+
+
+- name: Start and enable PostgreSQL
+  systemd:
+    name: postgresql
+    state: started
+    enabled: yes
+
+
+- name: Wait for PostgreSQL to start
+  wait_for:
+    port: 5432
+    host: localhost
+    timeout: 30
+
+
+- name: Create Hive Metastore database
+  become_user: postgres
+  become: yes
+  postgresql_db:
+    name: "{{ hive_db_name }}"
+    state: present
+  register: db_result
+  ignore_errors: yes
+
+
+- name: Create Hive user (using raw SQL if module fails)
+  become_user: postgres
+  become: yes
+  shell: |
+    psql -c "CREATE USER {{ hive_db_user }} WITH PASSWORD '{{ hive_db_password }}';"
+    psql -c "GRANT ALL PRIVILEGES ON DATABASE {{ hive_db_name }} TO {{ hive_db_user }};"
+  register: user_result
+  ignore_errors: yes
+  when: db_result is succeeded
+
+
+- name: Create Superset database
+  become_user: postgres
+  become: yes
+  postgresql_db:
+    name: "{{ superset_db_name }}"
+    state: present
+  register: superset_db_result
+  ignore_errors: yes
+
+
+- name: Create Superset user (using raw SQL if module fails)
+  become_user: postgres
+  become: yes
+  shell: |
+    psql -c "CREATE USER {{ superset_db_user }} WITH PASSWORD '{{ superset_db_password }}';"
+    psql -c "GRANT ALL PRIVILEGES ON DATABASE {{ superset_db_name }} TO {{ superset_db_user }};"
+  register: superset_user_result
+  ignore_errors: yes
+  when: superset_db_result is succeeded
+
+
+- name: Verify database creation
+  become_user: postgres
+  become: yes
+  shell: psql -l | grep -E "{{ hive_db_name }}|{{ superset_db_name }}"
+  register: db_verify
+  changed_when: false
+
+
+- name: Display database status
+  debug:
+    msg: "Databases created: {{ db_verify.stdout_lines }}"
+

@@ -1,0 +1,92 @@
+# Apache Iceberg installation and integration tasks
+# Downloads Iceberg, copies JARs to Hive/Spark/Trino, and configures catalog
+
+---
+- name: Create Iceberg installation directory
+  file:
+    path: "{{ iceberg_install_dir }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+
+- name: Download Apache Iceberg
+  get_url:
+    url: "{{ iceberg_download_url }}"
+    dest: "/tmp/iceberg-{{ iceberg_version }}.tar.gz"
+
+- name: Extract Apache Iceberg
+  unarchive:
+    src: "/tmp/iceberg-{{ iceberg_version }}.tar.gz"
+    dest: "{{ iceberg_install_dir | dirname }}"
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Copy Iceberg Hive runtime JAR
+  copy:
+    src: "{{ iceberg_install_dir }}/lib/iceberg-hive-runtime-{{ iceberg_version }}.jar"
+    dest: "/opt/apache-hive-3.1.3-bin/lib/"
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0644'
+
+- name: Copy Iceberg Spark runtime JAR
+  copy:
+    src: "{{ iceberg_install_dir }}/lib/iceberg-spark-runtime-3.5_2.12-{{ iceberg_version }}.jar"
+    dest: "/opt/spark-3.5.1-bin-hadoop3/jars/"
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0644'
+
+- name: Copy Iceberg Trino runtime JAR
+  copy:
+    src: "{{ iceberg_install_dir }}/lib/iceberg-trino-{{ iceberg_version }}.jar"
+    dest: "/opt/trino-server-442/plugin/hive/"
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0644'
+  notify: restart trino
+
+- name: Configure Hive for Iceberg
+  template:
+    src: hive-site-iceberg.xml.j2
+    dest: "/opt/apache-hive-3.1.3-bin/conf/hive-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0644'
+  notify: restart hive metastore
+
+- name: Configure Spark for Iceberg
+  template:
+    src: spark-iceberg-config.sh.j2
+    dest: /etc/profile.d/spark-iceberg.sh
+    mode: '0755'
+
+- name: Configure Trino for Iceberg
+  template:
+    src: trino-iceberg.properties.j2
+    dest: "/opt/trino-server-442/etc/catalog/hive.properties"
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0644'
+  notify: restart trino
+
+- name: Create Iceberg warehouse directory
+  file:
+    path: "{{ iceberg_warehouse }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+
+- name: Initialize Iceberg namespace in Hive
+  shell: |
+    /opt/apache-hive-3.1.3-bin/bin/beeline -u jdbc:hive2://localhost:10000 \
+      -e "CREATE DATABASE IF NOT EXISTS iceberg_db;"
+  become_user: hadoop-user
+  ignore_errors: yes
+

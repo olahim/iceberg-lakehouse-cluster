@@ -1,0 +1,16 @@
+# Handlers for iceberg role
+# Restarts Hive Metastore and Trino services after Iceberg configuration
+
+---
+- name: restart hive metastore
+  shell: |
+    pkill -f "hive --service metastore" || true
+    nohup /opt/apache-hive-3.1.3-bin/bin/hive --service metastore > /var/log/hive-metastore.log 2>&1 &
+  become_user: hadoop-user
+
+- name: restart trino
+  shell: |
+    /opt/trino-server-442/bin/launcher stop || true
+    /opt/trino-server-442/bin/launcher start
+  become_user: hadoop-user
+

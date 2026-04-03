@@ -1,0 +1,10 @@
+# Trino Iceberg catalog configuration
+# Configures Hive connector with Iceberg support for Trino
+
+connector.name=hive
+hive.metastore.uri=thrift://masterdb:9083
+hive.config.resources=/opt/hadoop-3.3.6/etc/hadoop/core-site.xml,/opt/hadoop-3.3.6/etc/hadoop/hdfs-site.xml
+iceberg.catalog.type=hive_metastore
+hive.iceberg.catalog.type=hive
+hive.parquet.use-column-names=true
+

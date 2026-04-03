@@ -1,0 +1,39 @@
+# Hive configuration template
+# Configures metastore connection to PostgreSQL and warehouse directory
+
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:postgresql://localhost:5432/hive_metastore</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionDriverName</name>
+    <value>org.postgresql.Driver</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionUserName</name>
+    <value>hive_user</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionPassword</name>
+    <value>hive_password</value>
+  </property>
+  <property>
+    <name>hive.metastore.warehouse.dir</name>
+    <value>{{ hive_warehouse_dir }}</value>
+  </property>
+  <property>
+    <name>hive.metastore.uris</name>
+    <value>thrift://masterdb:9083</value>
+  </property>
+  <property>
+    <name>hive.server2.thrift.port</name>
+    <value>10000</value>
+  </property>
+  <property>
+    <name>hive.server2.thrift.bind.host</name>
+    <value>0.0.0.0</value>
+  </property>
+</configuration>
+

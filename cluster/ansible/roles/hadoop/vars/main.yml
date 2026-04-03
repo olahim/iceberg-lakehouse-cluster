@@ -1,0 +1,12 @@
+# Variables for hadoop role
+# Defines Hadoop version, installation path, and replication factor
+
+---
+hadoop_version: "3.3.6"
+hadoop_home: "/opt/hadoop-{{ hadoop_version }}"
+hadoop_download_url: "https://downloads.apache.org/hadoop/common/hadoop-{{ hadoop_version }}/hadoop-{{ hadoop_version }}.tar.gz"
+hadoop_namenode_dir: "/data/hadoop/namenode"
+hadoop_datanode_dir: "/data/hadoop/datanode"
+hadoop_log_dir: "/data/hadoop/logs"
+hadoop_replication: 3
+

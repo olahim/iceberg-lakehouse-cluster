@@ -1,0 +1,15 @@
+# Hadoop core-site.xml template
+# Configures HDFS default filesystem and temporary directories
+
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://masterdb:9000</value>
+  </property>
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/data/hadoop/tmp</value>
+  </property>
+</configuration>
+

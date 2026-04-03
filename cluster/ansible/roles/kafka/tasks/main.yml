@@ -1,0 +1,33 @@
+# Main Kafka tasks
+# Downloads and extracts Kafka distribution
+
+---
+- name: Download Kafka
+  get_url:
+    url: "{{ kafka_download_url }}"
+    dest: "/tmp/kafka-{{ kafka_version }}.tgz"
+
+- name: Extract Kafka
+  unarchive:
+    src: "/tmp/kafka-{{ kafka_version }}.tgz"
+    dest: /opt/
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Create Kafka data directory
+  file:
+    path: "{{ kafka_data_dir }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+
+- name: Include controller tasks
+  include_tasks: controller.yml
+  when: inventory_hostname == 'masterdb'
+
+- name: Include broker tasks
+  include_tasks: broker.yml
+  when: inventory_hostname != 'masterdb'
+

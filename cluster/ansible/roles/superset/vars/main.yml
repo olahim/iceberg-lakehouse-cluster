@@ -1,0 +1,8 @@
+# Variables for superset role
+# Defines admin credentials and configuration paths
+
+---
+superset_admin_user: "admin"
+superset_admin_password: "admin"
+superset_admin_email: "admin@superset.com"
+

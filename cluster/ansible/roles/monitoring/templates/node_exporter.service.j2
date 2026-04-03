@@ -1,0 +1,16 @@
+# Node Exporter systemd service template
+# Defines service configuration for system metrics exporter
+
+[Unit]
+Description=Node Exporter
+After=network.target
+
+[Service]
+Type=simple
+User=hadoop-user
+ExecStart={{ node_exporter_home }}/node_exporter
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+

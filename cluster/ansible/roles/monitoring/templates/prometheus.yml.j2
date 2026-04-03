@@ -1,0 +1,45 @@
+# Prometheus configuration template
+# Defines scrape intervals and targets for cluster monitoring
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets:
+        - masterdb:9100
+        {% for worker in groups['workers'] %}
+        - {{ worker }}:9100
+        {% endfor %}
+
+  - job_name: 'hadoop'
+    static_configs:
+      - targets:
+        - masterdb:9870
+        - masterdb:8088
+
+  - job_name: 'spark'
+    static_configs:
+      - targets:
+        - masterdb:8080
+
+  - job_name: 'kafka'
+    static_configs:
+      - targets:
+        - masterdb:9092
+        {% for worker in groups['workers'] %}
+        - {{ worker }}:9092
+        {% endfor %}
+
+  - job_name: 'trino'
+    static_configs:
+      - targets:
+        - masterdb:8080
+
+  - job_name: 'superset'
+    static_configs:
+      - targets:
+        - masterdb:8088
+

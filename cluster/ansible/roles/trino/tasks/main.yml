@@ -1,0 +1,63 @@
+# Trino installation and configuration tasks
+# Downloads Trino, configures catalog, and starts coordinator
+
+---
+- name: Download Trino
+  get_url:
+    url: "{{ trino_download_url }}"
+    dest: "/tmp/trino-{{ trino_version }}.tar.gz"
+
+- name: Extract Trino
+  unarchive:
+    src: "/tmp/trino-{{ trino_version }}.tar.gz"
+    dest: /opt/
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Create Trino etc directory
+  file:
+    path: "{{ trino_home }}/etc"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Create Trino catalog directory
+  file:
+    path: "{{ trino_home }}/etc/catalog"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure node.properties
+  template:
+    src: node.properties.j2
+    dest: "{{ trino_home }}/etc/node.properties"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure jvm.config
+  template:
+    src: jvm.config.j2
+    dest: "{{ trino_home }}/etc/jvm.config"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure config.properties
+  template:
+    src: config.properties.j2
+    dest: "{{ trino_home }}/etc/config.properties"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure Hive catalog
+  template:
+    src: hive.properties.j2
+    dest: "{{ trino_home }}/etc/catalog/hive.properties"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Start Trino
+  shell: "{{ trino_home }}/bin/launcher start"
+  become_user: hadoop-user
+

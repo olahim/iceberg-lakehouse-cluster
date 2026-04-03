@@ -1,0 +1,83 @@
+# Apache Superset installation and configuration tasks
+# Installs Python dependencies, configures database, and starts service
+
+---
+- name: Install Python dependencies
+  pip:
+    name:
+      - apache-superset
+      - psycopg2-binary
+      - redis
+      - trino
+    state: present
+
+- name: Create Superset config directory
+  file:
+    path: /etc/superset
+    state: directory
+
+- name: Deploy Superset config
+  template:
+    src: superset_config.py.j2
+    dest: /etc/superset/superset_config.py
+
+- name: Initialize Superset DB
+  command: superset db upgrade
+  environment:
+    SUPERSET_CONFIG_PATH: /etc/superset/superset_config.py
+  become_user: hadoop-user
+
+- name: Create admin user
+  command: >
+    superset fab create-admin
+    --username {{ superset_admin_user }}
+    --firstname Admin
+    --lastname User
+    --email {{ superset_admin_email }}
+    --password {{ superset_admin_password }}
+  environment:
+    SUPERSET_CONFIG_PATH: /etc/superset/superset_config.py
+  become_user: hadoop-user
+  ignore_errors: yes
+
+- name: Initialize Superset
+  command: superset init
+  environment:
+    SUPERSET_CONFIG_PATH: /etc/superset/superset_config.py
+  become_user: hadoop-user
+
+- name: Create Trino database connection
+  command: >
+    superset set_database_uri
+    --database-name Trino_Iceberg
+    --uri "trino://trino@masterdb:8080/hive/iceberg_db"
+  environment:
+    SUPERSET_CONFIG_PATH: /etc/superset/superset_config.py
+  become_user: hadoop-user
+  ignore_errors: yes
+
+- name: Create Superset systemd service
+  copy:
+    dest: /etc/systemd/system/superset.service
+    content: |
+      [Unit]
+      Description=Apache Superset
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=hadoop-user
+      Environment="SUPERSET_CONFIG_PATH=/etc/superset/superset_config.py"
+      ExecStart=/usr/local/bin/superset run -p 8088 -h 0.0.0.0 --with-threads --reload --debugger
+      Restart=always
+
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Start Superset
+  systemd:
+    name: superset
+    daemon_reload: yes
+    enabled: yes
+    state: started
+

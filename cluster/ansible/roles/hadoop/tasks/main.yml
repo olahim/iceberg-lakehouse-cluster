@@ -1,0 +1,82 @@
+# Main Hadoop tasks
+# Downloads, extracts, and configures Hadoop distribution
+
+---
+- name: Download Hadoop
+  get_url:
+    url: "{{ hadoop_download_url }}"
+    dest: "/tmp/hadoop-{{ hadoop_version }}.tar.gz"
+
+- name: Extract Hadoop
+  unarchive:
+    src: "/tmp/hadoop-{{ hadoop_version }}.tar.gz"
+    dest: /opt/
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Create Hadoop directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+  loop:
+    - "{{ hadoop_namenode_dir }}"
+    - "{{ hadoop_datanode_dir }}"
+    - "{{ hadoop_log_dir }}"
+
+- name: Set Hadoop environment
+  template:
+    src: hadoop-env.sh.j2
+    dest: "{{ hadoop_home }}/etc/hadoop/hadoop-env.sh"
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+
+- name: Configure core-site.xml
+  template:
+    src: core-site.xml.j2
+    dest: "{{ hadoop_home }}/etc/hadoop/core-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure hdfs-site.xml
+  template:
+    src: hdfs-site.xml.j2
+    dest: "{{ hadoop_home }}/etc/hadoop/hdfs-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure yarn-site.xml
+  template:
+    src: yarn-site.xml.j2
+    dest: "{{ hadoop_home }}/etc/hadoop/yarn-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Configure mapred-site.xml
+  template:
+    src: mapred-site.xml.j2
+    dest: "{{ hadoop_home }}/etc/hadoop/mapred-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Set Hadoop PATH
+  copy:
+    dest: /etc/profile.d/hadoop.sh
+    content: |
+      export HADOOP_HOME={{ hadoop_home }}
+      export HADOOP_CONF_DIR={{ hadoop_home }}/etc/hadoop
+      export PATH=$PATH:$HADOOP_HOME/bin:$HADOOP_HOME/sbin
+    mode: '0644'
+
+- name: Include master-specific tasks
+  include_tasks: master.yml
+  when: inventory_hostname == 'masterdb'
+
+- name: Include worker-specific tasks
+  include_tasks: worker.yml
+  when: inventory_hostname != 'masterdb'
+

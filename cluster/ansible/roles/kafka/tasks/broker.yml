@@ -1,0 +1,15 @@
+# Kafka KRaft broker tasks for worker nodes
+# Configures Kafka as broker only and starts service
+
+---
+- name: Configure Kafka KRaft broker
+  template:
+    src: server.properties.j2
+    dest: "{{ kafka_home }}/config/kraft/server.properties"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Start Kafka broker
+  command: "{{ kafka_home }}/bin/kafka-server-start.sh -daemon {{ kafka_home }}/config/kraft/server.properties"
+  become_user: hadoop-user
+

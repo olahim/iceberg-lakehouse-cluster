@@ -1,0 +1,12 @@
+# Spark environment configuration template
+# Sets Spark master host, worker memory, and Java options
+
+#!/usr/bin/env bash
+export JAVA_HOME={{ java_home }}
+export HADOOP_HOME=/opt/hadoop-{{ hadoop_version }}
+export HADOOP_CONF_DIR=/opt/hadoop-{{ hadoop_version }}/etc/hadoop
+export SPARK_MASTER_HOST=masterdb
+export SPARK_MASTER_PORT=7077
+export SPARK_WORKER_MEMORY=4g
+export SPARK_WORKER_CORES=2
+

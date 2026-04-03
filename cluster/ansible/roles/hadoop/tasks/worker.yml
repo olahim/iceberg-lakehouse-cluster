@@ -1,0 +1,12 @@
+# Hadoop worker-specific tasks
+# Starts DataNode and NodeManager services on worker nodes
+
+---
+- name: Start DataNode
+  shell: "{{ hadoop_home }}/sbin/hadoop-daemon.sh start datanode"
+  become_user: hadoop-user
+
+- name: Start NodeManager
+  shell: "{{ hadoop_home }}/sbin/yarn-daemon.sh start nodemanager"
+  become_user: hadoop-user
+

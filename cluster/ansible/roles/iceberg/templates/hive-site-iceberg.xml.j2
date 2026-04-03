@@ -1,0 +1,47 @@
+# Iceberg-specific Hive configuration additions
+# Enables Iceberg engine in Hive and sets catalog properties
+
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>javax.jdo.option.ConnectionURL</name>
+    <value>jdbc:postgresql://localhost:5432/hive_metastore</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionDriverName</name>
+    <value>org.postgresql.Driver</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionUserName</name>
+    <value>hive_user</value>
+  </property>
+  <property>
+    <name>javax.jdo.option.ConnectionPassword</name>
+    <value>hive_password</value>
+  </property>
+  <property>
+    <name>hive.metastore.warehouse.dir</name>
+    <value>{{ iceberg_warehouse }}</value>
+  </property>
+  <property>
+    <name>hive.metastore.uris</name>
+    <value>thrift://masterdb:9083</value>
+  </property>
+  <property>
+    <name>iceberg.engine.hive.enabled</name>
+    <value>true</value>
+  </property>
+  <property>
+    <name>hive.aux.jars.path</name>
+    <value>{{ iceberg_install_dir }}/lib/iceberg-hive-runtime-{{ iceberg_version }}.jar</value>
+  </property>
+  <property>
+    <name>iceberg.catalog.hive.type</name>
+    <value>hive</value>
+  </property>
+  <property>
+    <name>iceberg.catalog.hive.uri</name>
+    <value>thrift://masterdb:9083</value>
+  </property>
+</configuration>
+

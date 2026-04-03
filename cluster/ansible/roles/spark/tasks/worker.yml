@@ -1,0 +1,8 @@
+# Spark worker-specific tasks
+# Starts Spark Worker services connecting to master node
+
+---
+- name: Start Spark Worker
+  shell: "{{ spark_home }}/sbin/start-worker.sh spark://masterdb:7077"
+  become_user: hadoop-user
+

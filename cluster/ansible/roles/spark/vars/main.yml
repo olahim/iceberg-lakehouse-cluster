@@ -1,0 +1,9 @@
+# Variables for spark role
+# Defines Spark version and installation path
+
+---
+spark_version: "3.5.1"
+spark_hadoop_version: "3"
+spark_home: "/opt/spark-{{ spark_version }}-bin-hadoop{{ spark_hadoop_version }}"
+spark_download_url: "https://downloads.apache.org/spark/spark-{{ spark_version }}/spark-{{ spark_version }}-bin-hadoop{{ spark_hadoop_version }}.tgz"
+

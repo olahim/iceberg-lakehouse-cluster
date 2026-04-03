@@ -1,0 +1,11 @@
+# Spark shell configuration template
+# Sets SPARK_HOME and creates convenience aliases
+
+#!/bin/bash
+export SPARK_HOME={{ spark_home }}
+export PATH=$PATH:$SPARK_HOME/bin:$SPARK_HOME/sbin
+
+alias spark-shell="$SPARK_HOME/bin/spark-shell"
+alias spark-submit="$SPARK_HOME/bin/spark-submit"
+alias spark-sql="$SPARK_HOME/bin/spark-sql"
+

@@ -1,0 +1,64 @@
+# Monitoring stack installation tasks
+# Installs Prometheus and Node Exporter for metrics collection
+
+---
+- name: Install node_exporter
+  unarchive:
+    src: "https://github.com/prometheus/node_exporter/releases/download/v{{ node_exporter_version }}/node_exporter-{{ node_exporter_version }}.linux-amd64.tar.gz"
+    dest: /opt/
+    remote_src: yes
+    creates: "{{ node_exporter_home }}"
+
+- name: Create node_exporter symlink
+  file:
+    src: "/opt/node_exporter-{{ node_exporter_version }}.linux-amd64"
+    dest: "{{ node_exporter_home }}"
+    state: link
+
+- name: Create node_exporter service
+  template:
+    src: node_exporter.service.j2
+    dest: /etc/systemd/system/node_exporter.service
+
+- name: Start node_exporter
+  systemd:
+    name: node_exporter
+    daemon_reload: yes
+    enabled: yes
+    state: started
+
+- name: Install Prometheus (master only)
+  block:
+    - name: Download Prometheus
+      get_url:
+        url: "https://github.com/prometheus/prometheus/releases/download/v{{ prometheus_version }}/prometheus-{{ prometheus_version }}.linux-amd64.tar.gz"
+        dest: "/tmp/prometheus-{{ prometheus_version }}.tar.gz"
+      when: inventory_hostname == 'masterdb'
+
+    - name: Extract Prometheus
+      unarchive:
+        src: "/tmp/prometheus-{{ prometheus_version }}.tar.gz"
+        dest: /opt/
+        remote_src: yes
+        creates: "{{ prometheus_home }}"
+      when: inventory_hostname == 'masterdb'
+
+    - name: Create Prometheus symlink
+      file:
+        src: "/opt/prometheus-{{ prometheus_version }}.linux-amd64"
+        dest: "{{ prometheus_home }}"
+        state: link
+      when: inventory_hostname == 'masterdb'
+
+    - name: Configure Prometheus
+      template:
+        src: prometheus.yml.j2
+        dest: "{{ prometheus_home }}/prometheus.yml"
+      when: inventory_hostname == 'masterdb'
+
+    - name: Start Prometheus
+      shell: "nohup {{ prometheus_home }}/prometheus --config.file={{ prometheus_home }}/prometheus.yml --web.listen-address=0.0.0.0:9090 &"
+      become_user: hadoop-user
+      when: inventory_hostname == 'masterdb'
+  when: inventory_hostname == 'masterdb'
+

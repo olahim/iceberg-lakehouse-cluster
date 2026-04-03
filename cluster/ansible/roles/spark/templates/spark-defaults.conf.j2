@@ -1,0 +1,11 @@
+# Spark defaults configuration template
+# Defines default Spark properties like master URL and event log settings
+
+spark.master spark://masterdb:7077
+spark.eventLog.enabled true
+spark.eventLog.dir hdfs://masterdb:9000/spark-logs
+spark.history.fs.logDirectory hdfs://masterdb:9000/spark-logs
+spark.sql.adaptive.enabled true
+spark.sql.adaptive.coalescePartitions.enabled true
+spark.serializer org.apache.spark.serializer.KryoSerializer
+

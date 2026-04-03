@@ -1,0 +1,7 @@
+# Trino node properties template
+# Defines node environment, ID, and data directory
+
+node.environment=production
+node.id={{ ansible_hostname }}
+node.data-dir={{ trino_home }}/data
+

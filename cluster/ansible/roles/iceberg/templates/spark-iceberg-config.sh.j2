@@ -1,0 +1,13 @@
+# Spark Iceberg configuration script
+# Sets Spark session extensions and Iceberg catalog settings
+
+#!/bin/bash
+export SPARK_ICEBERG_OPTS="\
+--conf spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions \
+--conf spark.sql.catalog.iceberg=org.apache.iceberg.spark.SparkCatalog \
+--conf spark.sql.catalog.iceberg.type=hive \
+--conf spark.sql.catalog.iceberg.uri=thrift://masterdb:9083 \
+--conf spark.sql.catalog.iceberg.warehouse={{ iceberg_warehouse }} \
+--conf spark.sql.defaultCatalog=iceberg"
+
+alias spark-iceberg="/opt/spark-3.5.1-bin-hadoop3/bin/spark-sql \$SPARK_ICEBERG_OPTS"

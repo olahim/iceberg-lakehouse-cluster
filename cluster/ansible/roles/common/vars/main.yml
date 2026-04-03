@@ -1,0 +1,23 @@
+# Variables for common role
+# Defines Java version, package lists, and common paths
+
+---
+java_version: "1.8.0"
+java_home: "/usr/lib/jvm/java-1.8.0-openjdk"
+base_packages:
+  - java-1.8.0-openjdk-devel
+  - wget
+  - curl
+  - git
+  - net-tools
+  - bind-utils
+  - epel-release
+  - tar
+  - gzip
+  - which
+  - vim
+  - htop
+  - ntp
+  - openssl
+  - openssh-server
+

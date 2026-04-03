@@ -1,0 +1,23 @@
+# Hadoop master-specific tasks
+# Formats NameNode and starts HDFS and YARN services on master node
+
+---
+- name: Format NameNode
+  command: "{{ hadoop_home }}/bin/hdfs namenode -format -force"
+  become_user: hadoop-user
+  ignore_errors: yes
+
+- name: Start HDFS
+  shell: "{{ hadoop_home }}/sbin/start-dfs.sh"
+  become_user: hadoop-user
+
+- name: Start YARN
+  shell: "{{ hadoop_home }}/sbin/start-yarn.sh"
+  become_user: hadoop-user
+
+- name: Wait for NameNode
+  wait_for:
+    port: 9870
+    host: 0.0.0.0
+    timeout: 60
+

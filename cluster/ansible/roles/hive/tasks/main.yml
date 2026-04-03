@@ -1,0 +1,54 @@
+# Hive installation and configuration tasks
+# Downloads Hive, configures metastore, and starts services
+
+---
+- name: Download Hive
+  get_url:
+    url: "{{ hive_download_url }}"
+    dest: "/tmp/hive-{{ hive_version }}.tar.gz"
+
+- name: Extract Hive
+  unarchive:
+    src: "/tmp/hive-{{ hive_version }}.tar.gz"
+    dest: /opt/
+    remote_src: yes
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Copy PostgreSQL JDBC driver
+  copy:
+    src: /usr/share/java/postgresql-jdbc.jar
+    dest: "{{ hive_home }}/lib/"
+    remote_src: yes
+
+- name: Configure Hive
+  template:
+    src: hive-site.xml.j2
+    dest: "{{ hive_home }}/conf/hive-site.xml"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Create Hive warehouse directory
+  file:
+    path: "{{ hive_warehouse_dir }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+
+- name: Initialize Hive Metastore
+  shell: |
+    {{ hive_home }}/bin/schematool -dbType postgres -initSchema
+  become_user: hadoop-user
+  ignore_errors: yes
+
+- name: Start Hive Metastore
+  shell: |
+    nohup {{ hive_home }}/bin/hive --service metastore > /var/log/hive-metastore.log 2>&1 &
+  become_user: hadoop-user
+
+- name: Start HiveServer2
+  shell: |
+    nohup {{ hive_home }}/bin/hive --service hiveserver2 > /var/log/hive-server2.log 2>&1 &
+  become_user: hadoop-user
+

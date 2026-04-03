@@ -1,0 +1,19 @@
+# Hadoop mapred-site.xml template
+# Configures MapReduce framework to use YARN
+
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>mapreduce.framework.name</name>
+    <value>yarn</value>
+  </property>
+  <property>
+    <name>mapreduce.jobhistory.address</name>
+    <value>masterdb:10020</value>
+  </property>
+  <property>
+    <name>mapreduce.jobhistory.webapp.address</name>
+    <value>masterdb:19888</value>
+  </property>
+</configuration>
+

@@ -1,0 +1,23 @@
+# Kafka KRaft controller tasks for master node
+# Configures Kafka as controller and broker, formats storage, and starts service
+
+---
+- name: Configure Kafka KRaft controller
+  template:
+    src: server.properties.j2
+    dest: "{{ kafka_home }}/config/kraft/server.properties"
+    owner: hadoop-user
+    group: hadoop-user
+
+- name: Generate cluster UUID
+  command: "{{ kafka_home }}/bin/kafka-storage.sh random-uuid"
+  register: kafka_uuid
+
+- name: Format storage
+  command: "{{ kafka_home }}/bin/kafka-storage.sh format -t {{ kafka_uuid.stdout }} -c {{ kafka_home }}/config/kraft/server.properties"
+  become_user: hadoop-user
+
+- name: Start Kafka controller
+  command: "{{ kafka_home }}/bin/kafka-server-start.sh -daemon {{ kafka_home }}/config/kraft/server.properties"
+  become_user: hadoop-user
+

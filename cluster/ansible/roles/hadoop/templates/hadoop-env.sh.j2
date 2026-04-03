@@ -1,0 +1,10 @@
+# Hadoop environment configuration template
+# Sets JAVA_HOME and Hadoop-specific environment variables
+
+export JAVA_HOME={{ java_home }}
+export HADOOP_HOME={{ hadoop_home }}
+export HADOOP_CONF_DIR={{ hadoop_home }}/etc/hadoop
+export HADOOP_LOG_DIR={{ hadoop_log_dir }}
+export HADOOP_PID_DIR={{ hadoop_log_dir }}/pids
+export HADOOP_OPTS="-Djava.net.preferIPv4Stack=true"
+

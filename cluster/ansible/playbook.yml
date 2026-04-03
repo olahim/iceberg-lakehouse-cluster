@@ -1,0 +1,70 @@
+# Main Ansible playbook
+# Orchestrates the complete cluster setup across all nodes
+
+playbook.yml (Complete with All Roles)
+---
+- name: Base Setup (All Nodes)
+  hosts: all
+  become: yes
+  roles:
+    - common
+    - docker
+    - monitoring
+
+- name: Master Node Setup (Lakehouse Control Plane)
+  hosts: master
+  become: yes
+  roles:
+    - postgres
+    - hadoop
+    - spark
+    - hive
+    - iceberg
+    - kafka
+    - trino
+    - superset
+    - airflow
+
+- name: Worker Nodes Setup (Lakehouse Data Plane)
+  hosts: workers
+  become: yes
+  roles:
+    - hadoop
+    - spark
+    - kafka
+
+- name: Post-Deployment Validation
+  hosts: master
+  become: yes
+  tasks:
+    - name: Verify HDFS
+      shell: /opt/hadoop-*/bin/hdfs dfsadmin -report
+      register: hdfs_status
+      ignore_errors: yes
+
+    - name: Verify Spark
+      uri:
+        url: http://localhost:8080
+        status_code: 200
+      register: spark_status
+      ignore_errors: yes
+
+    - name: Verify Hive Metastore
+      shell: nc -zv localhost 9083
+      register: hive_status
+      ignore_errors: yes
+
+    - name: Verify Iceberg
+      shell: |
+        ls /opt/apache-iceberg-*/lib/iceberg-*.jar
+      register: iceberg_status
+      ignore_errors: yes
+
+    - name: Verify Superset
+      uri:
+        url: http://localhost:8088/health
+        status_code: 200
+      register: superset_status
+      ignore_errors: yes
+
+

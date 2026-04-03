@@ -1,0 +1,75 @@
+# Common tasks for all nodes
+# Installs base packages, configures Java, and sets up system-wide settings
+
+---
+- name: Install base packages
+  yum:
+    name: "{{ base_packages }}"
+    state: present
+
+- name: Set JAVA_HOME
+  lineinfile:
+    path: /etc/profile
+    line: 'export JAVA_HOME={{ java_home }}'
+    create: yes
+
+- name: Set PATH for Java
+  lineinfile:
+    path: /etc/profile
+    line: 'export PATH=$PATH:$JAVA_HOME/bin'
+    create: yes
+
+- name: Update /etc/hosts for cluster nodes
+  lineinfile:
+    path: /etc/hosts
+    line: "{{ item.ip }} {{ item.hostname }}"
+    state: present
+  loop:
+    - { ip: "{{ hostvars['masterdb']['ansible_host'] | default('192.168.100.10') }}", hostname: "masterdb" }
+    - { ip: "{{ hostvars['worker1']['ansible_host'] | default('192.168.100.11') }}", hostname: "worker1" }
+    - { ip: "{{ hostvars['worker2']['ansible_host'] | default('192.168.100.12') }}", hostname: "worker2" }
+  when: inventory_hostname != 'masterdb'
+
+- name: Configure NTP
+  yum:
+    name: ntp
+    state: present
+  notify: restart ntp
+
+- name: Start NTP
+  service:
+    name: ntpd
+    state: started
+    enabled: yes
+
+- name: Disable SELinux
+  selinux:
+    state: disabled
+
+- name: Disable firewall
+  service:
+    name: firewalld
+    state: stopped
+    enabled: no
+
+- name: Set ulimit for Hadoop
+  copy:
+    dest: /etc/security/limits.d/hadoop.conf
+    content: |
+      hadoop-user soft nofile 65536
+      hadoop-user hard nofile 65536
+      hadoop-user soft nproc 65536
+      hadoop-user hard nproc 65536
+
+- name: Create data directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: hadoop-user
+    group: hadoop-user
+    mode: '0755'
+  loop:
+    - /data/hadoop/namenode
+    - /data/hadoop/datanode
+    - /data/hadoop/logs
+

@@ -1,0 +1,30 @@
+# Superset configuration template
+# Defines secret key, database URI, and feature flags
+
+import os
+
+SECRET_KEY = '{{ lookup("password", "/dev/null length=50") }}'
+
+SQLALCHEMY_DATABASE_URI = 'postgresql://superset_user:superset_password@localhost:5432/superset'
+SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+SUPERSET_WEBSERVER_PORT = 8088
+
+# Trino/Iceberg connection
+TRINO_HOST = "masterdb"
+TRINO_PORT = 8080
+TRINO_CATALOG = "hive"
+
+FEATURE_FLAGS = {
+    "ENABLE_TEMPLATE_PROCESSING": True,
+    "ALERT_REPORTS": True,
+    "DASHBOARD_RBAC": True,
+}
+
+CACHE_CONFIG = {
+    'CACHE_TYPE': 'RedisCache',
+    'CACHE_DEFAULT_TIMEOUT': 300,
+    'CACHE_KEY_PREFIX': 'superset_',
+    'CACHE_REDIS_URL': 'redis://localhost:6379/0',
+}
+

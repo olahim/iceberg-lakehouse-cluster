@@ -1,0 +1,7 @@
+# Variables for trino role
+# Defines Trino version and installation path
+
+---
+trino_version: "442"
+trino_home: "/opt/trino-server-{{ trino_version }}"
+trino_download_url: "https://repo1.maven.org/maven2/io/trino/trino-server/{{ trino_version }}/trino-server-{{ trino_version }}.tar.gz"

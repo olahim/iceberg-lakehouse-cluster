@@ -1,0 +1,9 @@
+# Handlers for common role
+# Restarts services like NTP when configuration changes
+
+---
+- name: restart ntp
+  service:
+    name: ntpd
+    state: restarted
+

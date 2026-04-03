@@ -1,0 +1,100 @@
+# Apache Airflow installation and configuration tasks
+# Creates directory structure and starts services with Docker Compose
+
+---
+- name: Create Airflow directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ airflow_user }}"
+    group: "{{ airflow_user }}"
+    mode: '0755'
+  loop:
+    - "{{ airflow_home }}"
+    - "{{ airflow_home }}/dags"
+    - "{{ airflow_home }}/logs"
+    - "{{ airflow_home }}/plugins"
+
+- name: Create docker-compose for Airflow
+  copy:
+    dest: "{{ airflow_home }}/docker-compose.yml"
+    content: |
+      version: '3'
+      services:
+        postgres:
+          image: postgres:13
+          environment:
+            POSTGRES_USER: airflow
+            POSTGRES_PASSWORD: airflow
+            POSTGRES_DB: airflow
+          volumes:
+            - postgres_data:/var/lib/postgresql/data
+          ports:
+            - "5433:5432"
+
+        redis:
+          image: redis:7
+          ports:
+            - "6379:6379"
+
+        airflow-webserver:
+          image: apache/airflow:{{ airflow_version }}
+          depends_on:
+            - postgres
+            - redis
+          environment:
+            AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+            AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+          volumes:
+            - ./dags:/opt/airflow/dags
+            - ./logs:/opt/airflow/logs
+            - ./plugins:/opt/airflow/plugins
+          ports:
+            - "8080:8080"
+          command: webserver
+          restart: always
+
+        airflow-scheduler:
+          image: apache/airflow:{{ airflow_version }}
+          depends_on:
+            - postgres
+            - redis
+          environment:
+            AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+            AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+          volumes:
+            - ./dags:/opt/airflow/dags
+            - ./logs:/opt/airflow/logs
+            - ./plugins:/opt/airflow/plugins
+          command: scheduler
+          restart: always
+
+        airflow-worker:
+          image: apache/airflow:{{ airflow_version }}
+          depends_on:
+            - postgres
+            - redis
+          environment:
+            AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+            AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres:5432/airflow
+            AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+          volumes:
+            - ./dags:/opt/airflow/dags
+            - ./logs:/opt/airflow/logs
+            - ./plugins:/opt/airflow/plugins
+          command: celery worker
+          restart: always
+
+      volumes:
+        postgres_data:
+
+- name: Start Airflow with docker-compose
+  docker_compose:
+    project_src: "{{ airflow_home }}"
+    state: present
+

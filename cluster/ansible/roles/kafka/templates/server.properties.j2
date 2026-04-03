@@ -1,0 +1,21 @@
+# Kafka KRaft server configuration template
+# Configures roles, node IDs, and listeners for Kafka cluster
+
+# KRaft configuration
+process.roles={% if inventory_hostname == 'masterdb' %}broker,controller{% else %}broker{% endif %}
+node.id={% if inventory_hostname == 'masterdb' %}1{% elif inventory_hostname == 'worker1' %}2{% else %}3{% endif %}
+controller.quorum.voters=1@masterdb:9093
+
+# Listeners
+listeners=PLAINTEXT://0.0.0.0:9092
+advertised.listeners=PLAINTEXT://{{ inventory_hostname }}:9092
+controller.listener.names=CONTROLLER
+listener.security.protocol.map=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+
+# Directories
+log.dirs={{ kafka_data_dir }}/kraft
+
+# Topic defaults
+num.partitions=3
+default.replication.factor=2
+
